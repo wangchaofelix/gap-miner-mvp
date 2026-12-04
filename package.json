@@ -1,0 +1,20 @@
+{
+  "name": "gap-miner-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 缺口挖掘助手 MVP：输入文献 -> 抽取证据 -> 找到缺口 -> 给出带证据的题目建议",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check src/store.js && node --check src/pdf.js && node --check src/extract.js && node --check src/gaps.js && node --check src/topics.js && node --check src/demo.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.0",
+    "pdfjs-dist": "^4.10.38",
+    "pdfkit": "^0.15.0"
+  }
+}

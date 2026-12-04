@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>缺口挖掘助手 · MVP v0.1</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">缺</div>
+      <div class="brand-copy">
+        <div class="brand-name">缺口挖掘助手</div>
+        <div class="brand-sub">AI 研究缺口分析 · 可运行 MVP v0.1</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill pill-soft">单会话 · 24h 自动删除</span>
+      <button class="btn btn-ghost" id="btn-privacy" type="button">隐私与数据</button>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <!-- ========== 首页 / 上传 ========== -->
+    <section id="screen-upload" class="screen active" aria-labelledby="upload-title">
+      <div class="hero">
+        <div class="eyebrow">阶段⑥ · 可运行 MVP</div>
+        <h1 id="upload-title">从一批 PDF，到有证据的研究缺口</h1>
+        <p class="hero-lead">上传真实文献，服务端解析文本、抽取字段、识别缺口。每条缺口都能回到原文；没有证据，就不输出。</p>
+        <div class="hero-badges">
+          <span class="pill">真实 PDF 解析</span>
+          <span class="pill">20 篇验收语料</span>
+          <span class="pill">中文界面 · 英文原文</span>
+          <span class="pill">本地运行 · 无需账号</span>
+        </div>
+      </div>
+
+      <div class="steps" aria-label="使用步骤">
+        <div class="step-card"><span class="step-index">1</span><div><strong>上传 PDF</strong><p>选择自备文献，或直接体验示例。</p></div></div>
+        <div class="step-card"><span class="step-index">2</span><div><strong>服务端分析</strong><p>校验、解析、抽取、跨文献对比、证据验证。</p></div></div>
+        <div class="step-card"><span class="step-index">3</span><div><strong>核验与选题</strong><p>展开原文证据，判断选题是否可做。</p></div></div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="card upload-card" aria-labelledby="upload-card-title">
+          <div class="card-head">
+            <div>
+              <h2 id="upload-card-title">上传文献</h2>
+              <p class="muted">支持真实 PDF 上传与校验；文件保存在本机临时目录。</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-files" type="button">清空</button>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="拖入 PDF 或点击选择文件">
+            <div class="drop-icon" aria-hidden="true">PDF</div>
+            <div class="drop-title">拖入一批 PDF，或点击选择</div>
+            <div class="drop-sub">文本型 PDF · 单文件 ≤50MB · 总 ≤200MB · ≤100 个文件 · ≤300 页/篇</div>
+            <div class="drop-actions">
+              <button class="btn btn-primary" id="btn-pick" type="button">选择 PDF 文件</button>
+              <button class="btn btn-outline" id="btn-sample-normal" type="button">体验示例（20 篇）</button>
+            </div>
+            <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden>
+          </div>
+
+          <div id="upload-error" class="inline-alert" role="alert" hidden></div>
+
+          <div class="file-block">
+            <div class="file-block-head">
+              <span class="label">文件清单</span>
+              <span class="muted" id="file-count-label">0 个文件</span>
+            </div>
+            <div id="file-empty" class="empty-inline">还没有文件。选择自备 PDF，或直接体验示例。</div>
+            <div id="file-list" class="file-list" aria-live="polite"></div>
+          </div>
+
+          <label class="field">
+            <span class="label">研究方向 / 关键词 <em>可选</em></span>
+            <input id="direction-input" type="text" maxlength="80" placeholder="例如：平台经济中的数字劳动与劳动者主体性">
+            <span class="hint">填写后用于提升相关缺口的排序；证据规则不变。</span>
+          </label>
+
+          <label class="checkline">
+            <input id="privacy-check" type="checkbox">
+            <span>我确认上传的文献为公开文献，或已获得使用授权；未发表文稿不上传。</span>
+          </label>
+
+          <div class="upload-actions">
+            <button class="btn btn-primary btn-lg" id="btn-start" type="button">开始分析</button>
+            <span class="muted">分析在本机服务端完成；规则引擎离线运行，不调用外部 API。</span>
+          </div>
+
+          <p class="fine-print">限制：仅文本型 PDF；不做 OCR；加密 / 扫描 / 非 PDF / 零字节 / 重复文件会进入失败或跳过清单。会话结束删除文件，不用于训练。</p>
+        </section>
+
+        <aside class="card side-card" aria-labelledby="side-title">
+          <div class="card-head">
+            <div>
+              <h2 id="side-title">本次分析</h2>
+              <p class="muted">随文件选择实时更新。</p>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><span id="summary-files">0</span><small>有效文件</small></div>
+            <div class="mini-stat"><span id="summary-size">0 MB</span><small>总大小</small></div>
+            <div class="mini-stat"><span id="summary-mode">自备文件</span><small>模式</small></div>
+          </div>
+
+          <div class="demo-panel">
+            <div class="label">演示模式（服务端真实解析）</div>
+            <p class="muted">示例 PDF 由服务端生成，再走真实解析与证据校验；不使用前端假数据。</p>
+            <div class="demo-buttons">
+              <button class="btn btn-outline btn-sm" id="btn-sample-normal-side" type="button">正常示例（20 篇）</button>
+              <button class="btn btn-outline btn-sm" id="btn-sample-sparse" type="button">稀疏示例（10 篇）</button>
+              <button class="btn btn-outline btn-sm" id="btn-sample-allfail" type="button">全部失败（5 篇）</button>
+            </div>
+          </div>
+
+          <div class="notice">
+            <strong>MVP 说明</strong>
+            <ul>
+              <li>真实解析 PDF 文本，不做前端假数据。</li>
+              <li>quote 经归一化子串校验，未匹配直接丢弃。</li>
+              <li>少于 5 条已验证缺口时明确显示「证据不足」。</li>
+              <li>结果为规则引擎生成，需人工核验。</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== 处理中 ========== -->
+    <section id="screen-processing" class="screen" aria-labelledby="proc-title">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">分析进行中</div>
+          <h1 id="proc-title">正在分析文献</h1>
+          <p class="muted" id="proc-subtitle">校验 → 解析 → 抽取 → 缺口 → 证据验证 → 选题</p>
+        </div>
+        <button class="btn btn-outline" id="btn-cancel" type="button">取消分析</button>
+      </div>
+
+      <div class="card progress-card">
+        <div class="progress-top">
+          <div><span class="label">总体进度</span><strong id="proc-percent">0%</strong></div>
+          <span class="muted" id="proc-eta">预计剩余 --</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="分析进度">
+          <div class="progress-fill" id="proc-bar"></div>
+        </div>
+        <ol class="step-list" id="proc-steps"></ol>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>文件状态</h2><p class="muted">失败文件不会阻塞其余文献；解析失败原因会保留。</p></div>
+          <span class="pill pill-soft" id="proc-count">0 / 0</span>
+        </div>
+        <div id="proc-file-list" class="proc-file-list" aria-live="polite"></div>
+      </div>
+
+      <div id="cancel-panel" class="card cancel-panel" hidden>
+        <h2>分析已取消</h2>
+        <p class="muted">已保留解析完成的部分。你可以返回上传，或查看当前的部分结果。</p>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="btn-cancel-back" type="button">返回上传</button>
+          <button class="btn btn-outline" id="btn-cancel-view" type="button">查看部分结果</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 结果页 ========== -->
+    <section id="screen-result" class="screen" aria-labelledby="result-title">
+      <div class="page-head result-head">
+        <div>
+          <div class="eyebrow">分析结果 · <span id="result-status">已完成</span></div>
+          <h1 id="result-title">研究缺口与选题</h1>
+          <p class="muted" id="result-direction">研究方向：未填写（按全部文献分析）</p>
+        </div>
+        <div class="row-actions no-print">
+          <button class="btn btn-ghost" id="btn-new" type="button">新建分析</button>
+          <button class="btn btn-outline" id="btn-copy-report" type="button">复制报告</button>
+          <button class="btn btn-outline" id="btn-print" type="button">打印报告</button>
+          <button class="btn btn-primary" id="btn-export-md" type="button">导出 Markdown</button>
+        </div>
+      </div>
+
+      <div id="result-notice" class="demo-banner" role="note" hidden></div>
+
+      <div id="result-error" class="card error-card" hidden>
+        <h2>分析未完成</h2>
+        <p class="muted" id="result-error-text">全部文件解析失败。请检查文件格式后重试。</p>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="btn-error-upload" type="button">重新上传</button>
+          <button class="btn btn-outline" id="btn-error-retry" type="button">重试失败文件</button>
+        </div>
+      </div>
+
+      <div id="result-content">
+        <div class="stat-grid" id="result-stats">
+          <div class="stat"><span id="stat-files">0</span><small>文献</small></div>
+          <div class="stat"><span id="stat-success">0</span><small>解析成功</small></div>
+          <div class="stat"><span id="stat-failed">0</span><small>失败</small></div>
+          <div class="stat"><span id="stat-time">00:00</span><small>处理时长</small></div>
+          <div class="stat"><span id="stat-gaps">0</span><small>研究缺口</small></div>
+          <div class="stat"><span id="stat-topics">0</span><small>选题建议</small></div>
+          <div class="stat"><span id="stat-evidence">0</span><small>已验证证据</small></div>
+          <div class="stat"><span id="stat-strength">—</span><small>证据强度</small></div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="结果视图">
+          <button class="tab active" role="tab" aria-selected="true" aria-controls="panel-gaps" id="tab-gaps" data-tab="gaps" type="button">缺口清单 <span class="tab-count" id="count-gaps">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-topics" id="tab-topics" data-tab="topics" type="button">选题建议 <span class="tab-count" id="count-topics">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-evidence" id="tab-evidence" data-tab="evidence" type="button">证据附录 <span class="tab-count" id="count-evidence">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-failures" id="tab-failures" data-tab="failures" type="button">失败清单 <span class="tab-count" id="count-failures">0</span></button>
+        </div>
+
+        <section class="tab-panel active" id="panel-gaps" role="tabpanel" aria-labelledby="tab-gaps">
+          <div class="filter-row no-print">
+            <label>类型
+              <select id="filter-type">
+                <option value="all">全部类型</option>
+                <option value="理论缺口">理论缺口</option>
+                <option value="情境/人群缺口">情境 / 人群缺口</option>
+                <option value="方法缺口">方法缺口</option>
+                <option value="结论冲突">结论冲突</option>
+              </select>
+            </label>
+            <label>证据强度
+              <select id="filter-strength">
+                <option value="all">全部强度</option>
+                <option value="A">A · 强</option>
+                <option value="B">B · 中</option>
+                <option value="C">C · 弱</option>
+              </select>
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-filter" type="button">清除筛选</button>
+            <span class="muted" id="gap-count">0 条缺口</span>
+          </div>
+          <div id="gap-list" class="gap-list"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-topics" role="tabpanel" aria-labelledby="tab-topics">
+          <div id="topic-list" class="topic-list"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-evidence" role="tabpanel" aria-labelledby="tab-evidence">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>缺口</th><th>来源</th><th>原文证据</th><th>位置</th><th>强度</th><th>核验</th><th class="no-print">操作</th></tr></thead>
+              <tbody id="evidence-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-failures" role="tabpanel" aria-labelledby="tab-failures">
+          <div class="card-head">
+            <div><h2>失败清单</h2><p class="muted">失败文件不阻塞其余结果；重复文件会跳过并计 1 篇。</p></div>
+            <button class="btn btn-outline btn-sm no-print" id="btn-retry-all" type="button">重试失败文件</button>
+          </div>
+          <div id="failure-list" class="failure-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- 证据抽屉 -->
+  <div id="drawer-overlay" class="overlay" hidden></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">证据核验</div>
+        <h2 id="drawer-title">缺口证据</h2>
+        <p class="muted" id="drawer-meta"></p>
+      </div>
+      <button class="icon-btn" id="drawer-close" type="button" aria-label="关闭证据抽屉">×</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <button class="btn btn-outline" id="btn-copy-all-evidence" type="button">复制全部证据</button>
+      <button class="btn btn-primary" id="btn-drawer-done" type="button">完成核验</button>
+    </div>
+  </aside>
+
+  <!-- 隐私弹窗 -->
+  <div id="modal-privacy" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="privacy-title">隐私与数据</h2>
+        <button class="icon-btn" id="modal-privacy-close" type="button" aria-label="关闭隐私说明">×</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>本机运行：</strong>本 MVP 运行在你的本机 Node.js 服务中，不向外部 AI 服务或第三方上传 PDF。</p>
+        <p><strong>留存：</strong>上传文件保存在本机临时目录；任务结果保存在内存。会话 24 小时后自动删除，也可以在下方立即删除。</p>
+        <p><strong>训练：</strong>上传内容不用于模型训练；规则引擎不会把文本发送到网络。</p>
+        <p><strong>授权：</strong>请只上传公开文献，或已获得使用授权的文献；未发表文稿需确认授权后再上传。</p>
+        <p><strong>结果：</strong>报告由规则引擎生成，标注「AI 生成，需核验」；不替代研究者判断。</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-danger-text" id="btn-delete-session" type="button">删除本次会话数据</button>
+        <button class="btn btn-primary" id="modal-privacy-ok" type="button">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
