@@ -1,6 +1,7 @@
 # 缺口挖掘助手 · MVP v0.2
 
-> 公开仓库：https://github.com/wangchaofelix/gap-miner-mvp
+> 公开仓库：https://github.com/wangchaofelix/gap-miner-mvp  
+> 测试报告：[测试报告.md](测试报告.md)
 
 > 输入文献 → 抽取证据 → 找到研究缺口 → 给出带证据的选题建议。
 > 完全离线运行的规则引擎 MVP；无账号、无数据库、无外部 API。
